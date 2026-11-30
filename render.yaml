@@ -1,4 +1,5 @@
-# Render leerá este archivo si se conecta el repo. La raíz del servicio es Etapa5_OT_2a.
+# Blueprint de Render. Va en la raíz del repo porque Render lo busca aquí;
+# rootDir le dice que la app vive en Etapa5_OT_2a.
 services:
   - type: web
     name: ot-banca-proyectos

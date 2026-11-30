@@ -72,9 +72,12 @@ llaves foráneas rotas y que los hechos cuadren con los renglones de la vista.
 
 ## Cómo publicarla
 
-**Render** (la que recomendamos; `render.yaml` ya está en el repo):
+**Render** (la que recomendamos; el `render.yaml` está en la raíz del repo, no en esta carpeta,
+porque Render lo busca ahí):
 
-1. New → Web Service y conectar este repositorio.
+1. New → Blueprint. Como el repositorio es público, basta con pegar su URL en
+   *Public Git Repository*; no hace falta conectar la cuenta de GitHub.
+   A mano sería New → Web Service con los datos de abajo.
 2. Root Directory: `Etapa5_OT_2a`.
 3. Build: `pip install -r requirements.txt` · Start: `gunicorn app:server --bind 0.0.0.0:$PORT`.
 4. Si se va a usar PostgreSQL, agregar `DB_URL` en Environment. Sin eso, usa el SQLite del repo.
