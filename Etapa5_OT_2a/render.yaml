@@ -1,0 +1,14 @@
+# Render leerá este archivo si se conecta el repo. La raíz del servicio es Etapa5_OT_2a.
+services:
+  - type: web
+    name: ot-banca-proyectos
+    runtime: python
+    rootDir: Etapa5_OT_2a
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:server --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      # Sin DB_URL la app usa bd/ot_estrella.db, que viaja en el repo.
+      # Para PostgreSQL se agrega aquí DB_URL desde el panel de Render, nunca en el repo.
+      - key: PYTHON_VERSION
+        value: "3.12"
