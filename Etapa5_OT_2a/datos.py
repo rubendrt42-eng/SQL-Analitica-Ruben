@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine
 
 AQUI = Path(__file__).resolve().parent
 HORAS_MES = 176
@@ -73,8 +73,12 @@ def origen():
 
 @lru_cache(maxsize=None)
 def _leer_cacheado(nombre):
+    # Como cadena y no como text(): ninguna consulta lleva parámetros, así que text() no aporta
+    # nada y una cadena sirve igual si pandas usa su ruta DBAPI2. Lo que de verdad hace falta es
+    # SQLAlchemy 2.1 o más (ver requirements.txt): con la 2.0, pandas 3.x no reconoce esta
+    # conexión como de SQLAlchemy, se va a esa otra ruta y la lectura truena.
     with motor().connect() as con:
-        return pd.read_sql(text(SQL[nombre]), con)
+        return pd.read_sql(SQL[nombre], con)
 
 
 def leer(nombre):

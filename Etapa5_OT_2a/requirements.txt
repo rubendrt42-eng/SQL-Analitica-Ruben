@@ -1,7 +1,9 @@
 dash==3.0.4
 plotly==7.2.0
+# Las versiones se fijan a lo que está probado: con SQLAlchemy 2.0.x, pandas 3.x no
+# reconoce la conexión como de SQLAlchemy y la lectura falla.
 pandas>=2.2
-SQLAlchemy==2.0.36
+SQLAlchemy>=2.1,<3
 gunicorn==23.0.0
 
 # Solo si DB_URL apunta a PostgreSQL (Supabase). Con SQLite no hace falta y son ~30 MB
