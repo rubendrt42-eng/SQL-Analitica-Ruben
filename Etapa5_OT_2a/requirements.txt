@@ -3,5 +3,7 @@ plotly==7.2.0
 pandas>=2.2
 SQLAlchemy==2.0.36
 gunicorn==23.0.0
-# Solo hace falta si DB_URL apunta a PostgreSQL (Supabase); con SQLite no se usa.
-psycopg[binary]>=3.2
+
+# Solo si DB_URL apunta a PostgreSQL (Supabase). Con SQLite no hace falta y son ~30 MB
+# que alargan el build, así que viene desactivado. Para usarlo, quita el # de la línea:
+# psycopg[binary]>=3.2

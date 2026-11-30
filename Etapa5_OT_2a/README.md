@@ -136,3 +136,16 @@ La aplicación de OT no guarda horas por asignación, tarifa de venta ni el desc
 Por eso el dinero se trabaja con **tres escenarios** (40, 45 y 50 USD/h) en lugar de cifras
 reales, y la utilización real no se puede calcular. En la vista *Calidad y captura* está la
 propuesta de qué campos volver obligatorios y en qué pantalla capturar lo que falta.
+
+## Por qué Render y no Vercel
+
+Las dependencias pesan unos 218 MB (pandas 72, numpy 43, plotly 42, dash 33, SQLAlchemy 22) y el
+plan gratis de Vercel corta en 250 MB descomprimidos por función, así que el build queda en el
+límite y se pasa en cuanto se activa `psycopg` para PostgreSQL. Además Dash pide muchos archivos
+estáticos por carga y en Vercel cada uno es una invocación. Por eso la app se publica en Render,
+que corre un proceso normal con gunicorn; la configuración de Vercel queda en el repo como
+alternativa.
+
+En el plan gratis de Render el servicio se duerme a los 15 minutos sin visitas y tarda cerca de
+50 segundos en despertar. Antes de una demostración conviene abrirlo unos minutos antes, o
+dejarle un ping cada 10 minutos.
