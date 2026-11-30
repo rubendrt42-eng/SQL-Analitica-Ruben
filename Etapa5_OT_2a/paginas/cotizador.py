@@ -10,7 +10,7 @@ import datos as D
 import graficas as G
 import ui
 
-dash.register_page(__name__, path="/cotizador", name="Cotizador", order=4)
+dash.register_page(__name__, path="/cotizador", name="Cotizador", order=3)
 
 
 def _facturables(factor):

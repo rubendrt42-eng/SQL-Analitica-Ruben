@@ -51,9 +51,14 @@ def ver_datos(df, derecha=(), id_col=None, encabezados=None, fuente=None):
     ], className="datos")
 
 
-def tarjeta(titulo, pregunta, cuerpo=None, datos=None, nota=None, clase="c6", id_grafica=None):
-    """Una gráfica o tabla con su título (el hallazgo), el número de pregunta y «Ver datos»."""
-    interior = [html.Header([html.Div([html.H3(titulo), html.Div(pregunta, className="pregunta")])])]
+def tarjeta(titulo, explicacion, cuerpo=None, datos=None, nota=None, clase="c6", id_grafica=None,
+            pregunta=None):
+    """Una gráfica o tabla: título en palabras llanas, una línea que explica qué se está viendo,
+    y el número de pregunta del reto como etiqueta discreta a la derecha."""
+    cabeza = [html.Div([html.H3(titulo), html.Div(explicacion, className="pregunta")])]
+    if pregunta:
+        cabeza.append(html.Span(pregunta, className="etiqueta-pregunta"))
+    interior = [html.Header(cabeza)]
     if cuerpo is not None:
         interior.append(cuerpo)
     if nota:
@@ -66,6 +71,18 @@ def tarjeta(titulo, pregunta, cuerpo=None, datos=None, nota=None, clase="c6", id
 
 def grafica(fig, id_):
     return dcc.Graph(figure=fig, id=id_, **GRAF)
+
+
+def hallazgos(items):
+    """Resumen de arriba: lo que la Dirección necesita saber antes de mirar una sola gráfica.
+    items: lista de (titular, cifra, explicación)."""
+    return html.Div([
+        html.Div([
+            html.Div(titular, className="h-titular"),
+            html.Div(cifra, className="h-cifra"),
+            html.Div(texto, className="h-texto"),
+        ], className="hallazgo") for titular, cifra, texto in items
+    ], className="hallazgos")
 
 
 def encabezado(titulo, descripcion, pastilla="Corte 16 nov 2026"):

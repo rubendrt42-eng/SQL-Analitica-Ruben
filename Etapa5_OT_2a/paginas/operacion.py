@@ -10,7 +10,7 @@ import datos as D
 import graficas as G
 import ui
 
-dash.register_page(__name__, path="/operacion", name="Operación", order=3)
+dash.register_page(__name__, path="/operacion", name="Operación", order=2)
 
 FUENTE_V = "v_asignacion (fact_asignacion con INNER JOIN a sus 6 dimensiones)"
 FUENTE_H = "v_habilidad_persona (puente con dim_habilidad y dim_colaborador)"

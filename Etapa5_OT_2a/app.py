@@ -1,7 +1,7 @@
 """Banca y proyectos de OT Consulting · Etapa 5 (2a parte) · Equipo 1, TI2006B Gpo 301.
 
 Tablero en Plotly Dash conectado al modelo estrella que vive en la base de datos del servidor.
-Cada vista tiene su propia dirección: /historia, /direccion, /operacion, /cotizador, /calidad.
+Cada vista tiene su propia dirección: /direccion, /operacion, /cotizador, /calidad.
 Los supuestos (factor administrativo, tarifa de venta y tipo de cambio) viven en la barra lateral
 y recalculan todas las vistas.
 
@@ -26,8 +26,14 @@ app = dash.Dash(
 )
 server = app.server          # lo que levantan Vercel y gunicorn
 
-VISTAS = [("/historia", "Historia"), ("/direccion", "Dirección"), ("/operacion", "Operación"),
-          ("/cotizador", "Cotizador"), ("/calidad", "Calidad y captura")]
+# Cada vista lleva una línea que dice para qué sirve: quien abre esto es la Dirección de OT,
+# no alguien que ya conoce el tablero.
+VISTAS = [
+    ("/direccion", "Dirección", "En qué se va el dinero"),
+    ("/operacion", "Operación", "Quién está libre y cuándo"),
+    ("/cotizador", "Cotizador", "Precio de un equipo nuevo"),
+    ("/calidad", "Calidad de los datos", "Qué falta capturar"),
+]
 
 
 def barra_lateral():
@@ -37,8 +43,11 @@ def barra_lateral():
             html.Span("Analítica de banca y proyectos"),
         ], className="logo"),
 
-        html.Nav([dcc.Link(nombre, href=ruta, id={"tipo": "nav", "ruta": ruta}) for ruta, nombre in VISTAS],
-                 className="vistas", id="nav"),
+        html.Nav([
+            dcc.Link([html.Span(nombre, className="nav-nombre"),
+                      html.Span(pie, className="nav-pie")],
+                     href=ruta, id={"tipo": "nav", "ruta": ruta})
+            for ruta, nombre, pie in VISTAS], className="vistas", id="nav"),
 
         html.Div([
             html.H4("SUPUESTOS"),
@@ -54,10 +63,10 @@ def barra_lateral():
         ], className="supuestos"),
 
         html.Div([
-            html.Div([html.B("Base de datos: "), D.origen()]),
-            html.Div([html.B("Corte: "), "16 nov 2026"]),
-            html.Div("Cada persona aparece con su ID (OTC###); los nombres no se publican."),
-            html.Div("Equipo 1 · TI2006B Gpo 301 · Tec de Monterrey"),
+            html.Div([html.B("Datos al "), "16 de noviembre de 2026"]),
+            html.Div("Cada persona aparece con su ID, no con su nombre."),
+            html.Div(D.origen(), className="tenue"),
+            html.Div("Equipo 1 · TI2006B Gpo 301", className="tenue"),
         ], className="pie-lateral"),
     ], className="fijo"))
 
@@ -79,8 +88,9 @@ def guardar_supuestos(factor, tarifa, tc):
 
 @app.callback(Output({"tipo": "nav", "ruta": dash.ALL}, "className"), Input("url", "pathname"))
 def marcar_vista(ruta):
-    actual = ruta if ruta in dict(VISTAS) else "/historia"
-    return ["activo" if r == actual else "" for r, _ in VISTAS]
+    rutas = [v[0] for v in VISTAS]
+    actual = ruta if ruta in rutas else "/direccion"
+    return ["activo" if r == actual else "" for r in rutas]
 
 
 if __name__ == "__main__":

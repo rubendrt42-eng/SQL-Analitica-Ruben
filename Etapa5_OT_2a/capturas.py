@@ -1,9 +1,9 @@
 """Saca las capturas del tablero para el documento de la entrega.
 
 Levanta la app, recorre las cinco vistas y guarda en capturas/:
-  T1…T5   cada vista completa
+  T1…T4   cada vista completa
   G01…G22 cada gráfica o tabla por separado
-  H1…H7   los siete pasos de la historia, y H8 las conclusiones
+  R1      el resumen de hallazgos de la portada
 
     python capturas.py                      # levanta la app solo mientras saca las capturas
     python capturas.py --url http://127.0.0.1:8050   # usa una que ya esté corriendo
@@ -27,8 +27,8 @@ ESCALA = 2
 # Algunos contenedores traen el navegador en una ruta fija; si el de Playwright no está, se usa esa.
 CHROMIUM_ALTERNO = "/opt/pw-browsers/chromium"
 
-VISTAS = [("T1_historia", "/historia"), ("T2_direccion", "/direccion"), ("T3_operacion", "/operacion"),
-          ("T4_cotizador", "/cotizador"), ("T5_calidad", "/calidad")]
+VISTAS = [("T1_direccion", "/direccion"), ("T2_operacion", "/operacion"),
+          ("T3_cotizador", "/cotizador"), ("T4_calidad", "/calidad")]
 
 # Cada elemento con el id que lleva en la página. El orden es el del documento.
 ELEMENTOS = {
@@ -128,22 +128,13 @@ def main():
                     caja.screenshot(path=archivo)
                     hechas.append(archivo)
 
-            # ---------- los siete pasos de la historia ----------
-            pagina.goto(url + "/historia")
+            # ---------- el resumen de hallazgos de la portada ----------
+            pagina.goto(url + "/direccion")
             asentar(pagina)
-            for paso in range(1, 8):
-                if paso > 1:
-                    pagina.locator("button#paso-siguiente").click()
-                    pagina.wait_for_timeout(1400)
-                caja = pagina.locator(f"#H{paso}")
-                caja.wait_for(state="visible", timeout=10000)
-                archivo = DESTINO / f"H{paso}.png"
-                caja.screenshot(path=archivo)
-                hechas.append(archivo)
-            conclusiones = pagina.locator("#H8_conclusiones")
-            conclusiones.wait_for(state="visible", timeout=10000)
-            archivo = DESTINO / "H8_conclusiones.png"
-            conclusiones.screenshot(path=archivo)
+            resumen = pagina.locator("#dir-hallazgos .hallazgos")
+            resumen.wait_for(state="visible", timeout=10000)
+            archivo = DESTINO / "R1_resumen.png"
+            resumen.screenshot(path=archivo)
             hechas.append(archivo)
 
             if errores:

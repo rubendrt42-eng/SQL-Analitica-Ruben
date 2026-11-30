@@ -8,23 +8,27 @@ dirección web.
 **Equipo 1 · TI2006B "Soporte analítico para la toma de decisiones" · Grupo 301 · Tec de Monterrey**
 Socio formador: OT Consulting México · Corte de los datos: 16 de noviembre de 2026
 
-- Liga de la app: _(pendiente de publicar)_
+- **Liga de la app: <https://ot-banca-proyectos.onrender.com>**
 - Modelo dimensional y datos transformados: [`../Etapa5_OT`](../Etapa5_OT)
 
 ---
 
-## Las cinco vistas
+## Las cuatro vistas
 
 | Vista | Dirección | Qué contiene |
 |---|---|---|
-| Historia | `/historia` | Los 7 hallazgos en orden, con anterior/siguiente y las conclusiones al final |
-| Dirección | `/direccion` | Nómina, banca, margen por proyecto, utilidad por cliente y pronóstico (preguntas 4, 6, 8, 9, 10, 11) |
+| Dirección | `/direccion` | La portada. Abre con el resumen de los tres hallazgos y sigue con nómina, banca, margen por proyecto, utilidad por cliente y pronóstico (preguntas 4, 6, 8, 9, 10, 11) |
 | Operación | `/operacion` | Liberaciones, buscador de talento, habilidades críticas y simulador de dedicación (preguntas 1, 2, 3, 5, 7) |
 | Cotizador | `/cotizador` | El precio armado con el método de OT: costo + margen + riesgo + colchón de negociación |
-| Calidad y captura | `/calidad` | Semáforo de datos y los 3 puntos que pidió el socio (pregunta 12) |
+| Calidad de los datos | `/calidad` | Semáforo de datos y los 3 puntos que pidió el socio (pregunta 12) |
 
-Arriba a la izquierda, en la barra negra, están los **supuestos**: factor de costo administrativo,
-tarifa de venta y tipo de cambio. Al cambiar cualquiera, las cinco vistas se recalculan.
+El tablero está escrito para que lo lea la Dirección de OT: cada vista dice en una línea para qué
+sirve, cada gráfica lleva un título en palabras llanas, y el número de pregunta del reto va como
+etiqueta discreta a la derecha. La narrativa del reto no desapareció: vive en el resumen que abre
+la portada, construido con los mismos datos del tablero.
+
+En la barra negra de la izquierda están los **supuestos**: factor de costo administrativo, tarifa
+de venta y tipo de cambio. Al cambiar cualquiera, las cuatro vistas se recalculan.
 
 ## Cómo correrla
 
@@ -91,9 +95,9 @@ importar el repositorio y poner `Etapa5_OT_2a` como Root Directory.
 python capturas.py
 ```
 
-Levanta la app, recorre las cinco vistas y guarda 35 imágenes al doble de resolución en
-`capturas/`: `T1`–`T5` las vistas completas, `G01`–`G22` cada gráfica y tabla por separado, y
-`H1`–`H7` los pasos de la historia más `H8_conclusiones`.
+Levanta la app, recorre las cuatro vistas y guarda 27 imágenes al doble de resolución en
+`capturas/`: `T1`–`T4` las vistas completas, `G01`–`G22` cada gráfica y tabla por separado, y
+`R1_resumen` el bloque de hallazgos de la portada.
 
 ## Los archivos
 
@@ -103,7 +107,7 @@ Levanta la app, recorre las cinco vistas y guarda 35 imágenes al doble de resol
 | `datos.py` | Conexión a la base y **toda** la lógica de negocio y los cálculos |
 | `graficas.py` | Las gráficas de Plotly y los colores de toda la app |
 | `ui.py` | Piezas de interfaz que se repiten (KPIs, tarjetas, tablas, «Ver datos») |
-| `paginas/` | Una vista por archivo, cada una con su dirección web |
+| `paginas/` | Una vista por archivo, cada una con su dirección web; `inicio.py` manda la raíz a Dirección |
 | `assets/estilo.css` | El diseño; Dash lo carga solo |
 | `bd/modelo_fisico_servidor.sql` | Esquema de las 9 tablas y las 2 vistas |
 | `bd/ot_estrella.db` | La base SQLite ya cargada |

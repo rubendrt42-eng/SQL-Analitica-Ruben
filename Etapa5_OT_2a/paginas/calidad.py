@@ -12,7 +12,7 @@ import datos as D
 import graficas as G
 import ui
 
-dash.register_page(__name__, path="/calidad", name="Calidad y captura", order=5)
+dash.register_page(__name__, path="/calidad", name="Calidad de los datos", order=4)
 
 
 def _tabla_fija(filas, columnas, id_tarjeta, titulo, ayuda):
@@ -26,9 +26,9 @@ def _tabla_fija(filas, columnas, id_tarjeta, titulo, ayuda):
 
 def layout(**_):
     return html.Div([
-        ui.encabezado("Calidad y captura",
-                      "Qué tan completos están los datos de hoy, qué campos conviene volver obligatorios "
-                      "y qué falta capturar para que los indicadores dejen de depender de supuestos."),
+        ui.encabezado("Calidad de los datos",
+                      "Qué tan confiables son los números de arriba, qué campos conviene volver obligatorios "
+                      "en la app de OT y qué falta capturar."),
         html.Div(id="cal-kpis"),
         html.Div(id="cal-graficas", className="rejilla"),
         html.Div(id="cal-tablas"),
