@@ -27,6 +27,7 @@ def layout(**_):
         ui.encabezado("Operación",
                       "Quién está disponible, con qué habilidades, cuándo se libera y cuánta capacidad "
                       "pagada no se está facturando."),
+        html.Div(id="op-hallazgos"),
         html.Div(id="op-kpis"),
         html.Div(id="op-arriba", className="rejilla"),
 
@@ -104,12 +105,16 @@ def layout(**_):
                 html.Div(id="sim-salida", style={"flex": "2 1 420px", "minWidth": "0"}),
             ], style={"display": "flex", "gap": "26px", "flexWrap": "wrap"}),
         ], className="tarjeta c12", id="G15_simulador_dedicacion", style={"marginTop": "12px"}),
+
+        ui.siguiente("/operacion", "Con esa gente, ¿cuánto cobraríamos por un equipo?",
+                     "Siguiente: Cotizador", "/cotizador"),
     ])
 
 
 # ---------------- KPIs y gráficas que dependen de los supuestos ----------------
 
-@callback(Output("op-kpis", "children"), Output("op-arriba", "children"), Output("op-abajo", "children"),
+@callback(Output("op-hallazgos", "children"), Output("op-kpis", "children"),
+          Output("op-arriba", "children"), Output("op-abajo", "children"),
           Input("supuestos", "data"))
 def pintar(s):
     s = s or {}
@@ -126,6 +131,28 @@ def pintar(s):
                                              dedicacion=("dedicacion", "sum"))
     en_90 = int(conteo[conteo.ventana.isin(["0 a 30 días", "31 a 60 días", "61 a 90 días"])].asignaciones.sum())
     sin_fin = int(conteo[conteo.ventana.isin(["Indefinida", "Sin fecha de fin"])].asignaciones.sum())
+
+    # ---------- lo que hay que saber antes de mirar una gráfica ----------
+    personas_unicas = unicas[["id_colaborador", "estado_banca"]].drop_duplicates()
+    en_banca_unicas = int((personas_unicas.estado_banca == "En banca").sum())
+    sin_proyecto = c[c.estado_banca.isin(["En banca", "Por confirmar"])].copy()
+    sin_proyecto["tec"] = sin_proyecto.tecnologia_principal.fillna("Sin habilidades avanzadas")
+    de_oracle = int(sin_proyecto.tec.str.contains("Oracle", na=False).sum())
+    sin_avanzadas = int((sin_proyecto.tec == "Sin habilidades avanzadas").sum())
+    hallazgos = ui.hallazgos([
+        (f"OT no sabe cuándo se libera casi el {sin_fin / R['asignaciones']:.0%} de su gente",
+         f"{sin_fin} de {R['asignaciones']}",
+         f"asignaciones son indefinidas o no tienen fecha de fin; solo {en_90} terminan en los "
+         "próximos 90 días."),
+        (f"{unicas.nombre_completo.nunique()} habilidades dependen de una sola persona",
+         f"{en_banca_unicas} de {len(personas_unicas)}",
+         "de esas personas están en banca: se pueden proponer ya, pero si se van, OT pierde ese "
+         "conocimiento."),
+        ("La banca está partida en dos",
+         f"{de_oracle} de {len(sin_proyecto)}",
+         f"personas sin proyecto son de Oracle, lo que OT vende; de otras {sin_avanzadas} no "
+         "sabemos qué saben porque no tienen habilidades avanzadas registradas."),
+    ])
 
     kpis = ui.kpis([
         ("Asignaciones activas", str(R["asignaciones"]), f"{R['personas_asignadas']} personas"),
@@ -207,7 +234,7 @@ def pintar(s):
                      fuente="dim_colaborador (tecnologia_principal)"),
         clase="c6", id_grafica="G14_banca_por_tecnologia")
 
-    return kpis, [g08, g09], [g11, g12, g13, g14]
+    return hallazgos, kpis, [g08, g09], [g11, g12, g13, g14]
 
 
 # ---------------- buscador de talento ----------------

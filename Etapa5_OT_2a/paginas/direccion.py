@@ -25,6 +25,10 @@ def layout(**_):
         html.Div(id="dir-hallazgos"),
         html.Div(id="dir-kpis"),
         html.Div(id="dir-cuerpo", className="rejilla"),
+        ui.siguiente("/direccion",
+                     "Ya vimos cuánto cuesta la banca. Ahora: quién está libre, qué sabe hacer y "
+                     "cuándo se libera.",
+                     "Siguiente: Operación", "/operacion"),
     ])
 
 
@@ -122,8 +126,9 @@ def pintar(s):
                                   "margen_40": "40 USD/h", "margen_45": "45 USD/h", "margen_50": "50 USD/h",
                                   "personas_bajo_20_a_45": "Personas bajo 20% a 45 USD/h"},
                      fuente=FUENTE_V),
-        nota="Solo salen los proyectos cuyas personas tienen el sueldo capturado. Los márgenes se "
-             "ven altos porque la tarifa es un supuesto: la app de OT todavía no guarda la real.",
+        nota="Solo aparecen los 4 proyectos con gente asignada al corte; los otros 8 del catálogo "
+             "no tienen asignaciones activas. Los márgenes se ven altos porque la tarifa es un "
+             "supuesto: la app de OT todavía no la guarda.",
         clase="c12", id_grafica="G03_margen_por_proyecto", pregunta="Pregunta 8")
 
     def card_utilidad(g, col, titulo, explicacion, clase, id_g):

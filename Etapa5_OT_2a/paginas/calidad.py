@@ -12,7 +12,7 @@ import datos as D
 import graficas as G
 import ui
 
-dash.register_page(__name__, path="/calidad", name="Calidad de los datos", order=4)
+dash.register_page(__name__, path="/calidad", name="Calidad y captura", order=4)
 
 
 def _tabla_fija(filas, columnas, id_tarjeta, titulo, ayuda):
@@ -26,12 +26,16 @@ def _tabla_fija(filas, columnas, id_tarjeta, titulo, ayuda):
 
 def layout(**_):
     return html.Div([
-        ui.encabezado("Calidad de los datos",
+        ui.encabezado("Calidad y captura",
                       "Qué tan confiables son los números de arriba, qué campos conviene volver obligatorios "
                       "en la app de OT y qué falta capturar."),
         html.Div(id="cal-kpis"),
         html.Div(id="cal-graficas", className="rejilla"),
         html.Div(id="cal-tablas"),
+        ui.siguiente("/calidad",
+                     "Hasta aquí el recorrido: cuánto cuesta la banca, quién está disponible, "
+                     "cuánto cobrar por un equipo y qué falta capturar.",
+                     "Volver al inicio", "/direccion"),
     ])
 
 
@@ -105,19 +109,18 @@ def pintar(s):
           "Pantalla nueva: registro de horas (o cargar las bitácoras que ya piden los clientes)",
           "Consultor", "Semanal"],
          ["Tarifa de venta por hora", "Margen real en lugar de escenarios de 40, 45 y 50 USD",
-          "Pantalla nueva: Proyectos (hoy el proyecto solo vive dentro de la asignación)",
+          "Traerla del CRM de OT, donde ya existe, o en Proyectos (campo nuevo)",
           "Dirección", "Al ganar el proyecto"],
          ["% de riesgo y descuento negociado", "Cuánto margen se va en la negociación",
-          "Proyectos (pantalla nueva)", "Dirección", "Al cerrar la venta"],
+          "Proyectos (campos nuevos)", "Dirección", "Al cerrar la venta"],
          ["Tarifa estándar por tipo de consultor", "Cotizar con el método de OT",
           "Roles (pantalla existente, campo nuevo)", "Dirección", "En cada revisión de precios"],
          ["Factor de costo administrativo", f"Que todos los cálculos usen el mismo factor (hoy {factor:.2f})",
           "Pantalla nueva: Configuración", "Finanzas", "Cada 6 meses"],
-         ["Etapa del proyecto", "Saber en qué va cada proyecto y ligar la cotización con la ejecución",
-          "Proyectos (pantalla nueva)", "Gerente de proyecto", "Al cambiar de etapa"],
          ["Oportunidades por ganar, con monto y fecha",
           "Pronóstico de facturación y de quién saldrá de la banca",
-          "Proyectos con estado «oportunidad»", "Comercial", "Semanal"]],
+          "Traerlas del pipeline del CRM de OT, o en Proyectos con estatus «Por iniciar»",
+          "Comercial", "Semanal"]],
         ["Dato", "Para qué sirve", "Dónde capturarlo", "Quién lo captura", "Cada cuándo"],
         "G21_datos_nuevos", "2. Datos que hoy no existen y hacen falta",
         "Sin estos datos hay indicadores que solo se pueden estimar con supuestos.")

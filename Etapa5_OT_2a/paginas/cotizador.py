@@ -13,9 +13,16 @@ import ui
 dash.register_page(__name__, path="/cotizador", name="Cotizador", order=3)
 
 
-def _facturables(factor):
+def _candidatos(factor):
+    """Quién se puede meter a una cotización.
+
+    No basta con es_facturable: el buscador de Operación ofrece por defecto a la gente «Por
+    confirmar», y si aquí solo se aceptaran los facturables, esa gente se caía del equipo sin
+    avisar al mandarla al cotizador. El corte real es tener el sueldo capturado (sin él la
+    cotización daría NaN) y no estar marcado como no facturable.
+    """
     f = D.colaboradores(factor)
-    f = f[f.es_facturable == 1].copy()
+    f = f[(f.estado_banca != "No facturable") & f.sueldo_total_integrado.notna()].copy()
     # El puesto viene en mayúsculas desde la app de OT; en una etiqueta larga se lee mejor normal.
     puesto = f.puesto.fillna("Sin definir").str.title()
     f["etiqueta"] = f.id_colaborador + " · " + f.estado_banca + " · " + puesto
@@ -23,7 +30,7 @@ def _facturables(factor):
 
 
 def layout(**_):
-    f = _facturables(D.FACTOR)
+    f = _candidatos(D.FACTOR)
     return html.Div([
         ui.encabezado("Cotizador",
                       "Así nos explicó OT que arma el precio: el costo de cada consultor, más su margen, "
@@ -82,6 +89,8 @@ def layout(**_):
             html.Div(id="cot-salida", className="c7"),
         ], className="rejilla"),
         html.Div(id="cot-desglose"),
+        ui.siguiente("/cotizador", "¿Qué datos faltan para que estos números sean más confiables?",
+                     "Siguiente: Calidad y captura", "/calidad"),
     ])
 
 
@@ -95,7 +104,7 @@ def precargar_equipo(equipo, s):
     c = D.colaboradores(factor)
     h = D.leer("habilidades")
     res = D.buscar(h, c, "Oracle Fusion Cloud", [], "Avanzado", ["En banca", "Por confirmar"], 2000)
-    validos = set(_facturables(factor).id_colaborador)
+    validos = set(_candidatos(factor).id_colaborador)
     return [i for i in res.id_colaborador if i in validos][:3]
 
 
@@ -109,7 +118,7 @@ def mostrar_estandar(base):
 def filas_equipo(ids, s, previas):
     """Conserva la dedicación que ya se había editado para quien siga en el equipo."""
     s = s or {}
-    f = _facturables(s.get("factor", D.FACTOR)).set_index("id_colaborador")
+    f = _candidatos(s.get("factor", D.FACTOR)).set_index("id_colaborador")
     antes = {r["id_colaborador"]: r.get("dedicacion", 100) for r in (previas or [])}
     filas = []
     for i in (ids or []):
@@ -131,7 +140,7 @@ def cotizar(filas, meses, margen, riesgo, negociacion, base, estandar, s):
                               className="aviso"), None
     s = s or {}
     factor, tc = s.get("factor", D.FACTOR), s.get("tc", D.TC)
-    f = _facturables(factor).set_index("id_colaborador")
+    f = _candidatos(factor).set_index("id_colaborador")
     eq = f.loc[[r["id_colaborador"] for r in filas],
                ["sueldo_total_integrado", "puesto"]].reset_index()
     eq["dedicacion"] = [max(5, min(100, r.get("dedicacion") or 100)) for r in filas]

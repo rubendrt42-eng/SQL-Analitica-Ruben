@@ -265,3 +265,21 @@ input[type="number"]:focus, .entrada:focus { outline: 2px solid #bfdbfe; outline
 
 /* El origen de la base y el crédito del equipo son dato de pie, no de lectura */
 .pie-lateral .tenue { color: #5b6470; margin-top: 6px; }
+
+/* ---------------- cierre de cada vista (el recorrido) ---------------- */
+.siguiente {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--r);
+  padding: 18px 20px; margin-top: 14px;
+}
+.paso-num {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--rojo); margin-bottom: 5px;
+}
+.paso-frase { font-size: 15px; font-weight: 600; color: var(--tinta); line-height: 1.4; max-width: 70ch; }
+.siguiente .boton { flex: none; text-decoration: none; display: inline-block; }
+@media (max-width: 560px) {
+  .siguiente { padding: 15px 15px; }
+  .paso-frase { font-size: 14px; }
+  .siguiente .boton { width: 100%; text-align: center; }
+}

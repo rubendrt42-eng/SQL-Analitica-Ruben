@@ -1,9 +1,9 @@
 """Saca las capturas del tablero para el documento de la entrega.
 
 Levanta la app, recorre las cinco vistas y guarda en capturas/:
-  T1…T4   cada vista completa
+  T2…T5   cada vista completa
+  H1, H2  el bloque de tarjetas de hallazgos de Dirección y de Operación
   G01…G22 cada gráfica o tabla por separado
-  R1      el resumen de hallazgos de la portada
 
     python capturas.py                      # levanta la app solo mientras saca las capturas
     python capturas.py --url http://127.0.0.1:8050   # usa una que ya esté corriendo
@@ -27,8 +27,12 @@ ESCALA = 2
 # Algunos contenedores traen el navegador en una ruta fija; si el de Playwright no está, se usa esa.
 CHROMIUM_ALTERNO = "/opt/pw-browsers/chromium"
 
-VISTAS = [("T1_direccion", "/direccion"), ("T2_operacion", "/operacion"),
-          ("T3_cotizador", "/cotizador"), ("T4_calidad", "/calidad")]
+VISTAS = [("T2_direccion", "/direccion"), ("T3_operacion", "/operacion"),
+          ("T4_cotizador", "/cotizador"), ("T5_calidad", "/calidad")]
+
+# El bloque de las tres tarjetas de hallazgos, en las dos vistas que lo tienen.
+HALLAZGOS = [("H1_hallazgos_direccion", "/direccion", "#dir-hallazgos .hallazgos"),
+             ("H2_hallazgos_operacion", "/operacion", "#op-hallazgos .hallazgos")]
 
 # Cada elemento con el id que lleva en la página. El orden es el del documento.
 ELEMENTOS = {
@@ -128,14 +132,15 @@ def main():
                     caja.screenshot(path=archivo)
                     hechas.append(archivo)
 
-            # ---------- el resumen de hallazgos de la portada ----------
-            pagina.goto(url + "/direccion")
-            asentar(pagina)
-            resumen = pagina.locator("#dir-hallazgos .hallazgos")
-            resumen.wait_for(state="visible", timeout=10000)
-            archivo = DESTINO / "R1_resumen.png"
-            resumen.screenshot(path=archivo)
-            hechas.append(archivo)
+            # ---------- los bloques de hallazgos ----------
+            for nombre, ruta, selector in HALLAZGOS:
+                pagina.goto(url + ruta)
+                asentar(pagina)
+                caja = pagina.locator(selector)
+                caja.wait_for(state="visible", timeout=15000)
+                archivo = DESTINO / f"{nombre}.png"
+                caja.screenshot(path=archivo)
+                hechas.append(archivo)
 
             if errores:
                 problemas.append("errores de la página: " + " | ".join(dict.fromkeys(errores)))

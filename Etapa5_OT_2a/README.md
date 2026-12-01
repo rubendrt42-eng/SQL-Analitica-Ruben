@@ -2,47 +2,44 @@
 
 Tablero en **Python + Plotly Dash** conectado al modelo dimensional de la etapa 5. Es la opción
 *Python standalone* del Canvas: las tablas de hechos y dimensiones viven en la base de datos del
-servidor, la app se conecta desde código y cada vista se abre con su propio botón y su propia
-dirección web.
+servidor, la app se conecta a ella desde código, y cada vista se abre con su propio botón y su
+propia dirección web.
 
-**Equipo 1 · TI2006B "Soporte analítico para la toma de decisiones" · Grupo 301 · Tec de Monterrey**
-Socio formador: OT Consulting México · Corte de los datos: 16 de noviembre de 2026
+## **▶ Abrir el tablero: <https://ot-banca-proyectos.onrender.com>**
 
-- **Liga de la app: <https://ot-banca-proyectos.onrender.com>**
-- Modelo dimensional y datos transformados: [`../Etapa5_OT`](../Etapa5_OT)
+> **La primera carga puede tardar hasta un minuto.** El servicio está en el plan gratuito de
+> Render, que lo duerme después de 15 minutos sin visitas. Si la página parece trabada, es que
+> está despertando: dale tiempo. Conviene abrirla unos minutos antes de una presentación.
+
+**Equipo 1 · TI2006B "Soporte analítico para la toma de decisiones" · Grupo 301**
+
+| Integrante | Matrícula |
+|---|---|
+| Erika Esquivel Correa | A00841206 |
+| Iván Fundora Velasco | A01198822 |
+| Julen Benages Díaz | A01832758 |
+| Rubén David Rodríguez Treviño | A01198984 |
+| Javier Barrón Vargas | A00842507 |
+
+Socio formador: OT Consulting México · Corte de los datos: **16 de noviembre de 2026**
+Modelo dimensional y datos transformados: [`../Etapa5_OT`](../Etapa5_OT)
 
 ---
 
 ## Las cuatro vistas
 
-| Vista | Dirección | Qué contiene |
-|---|---|---|
-| Dirección | `/direccion` | La portada. Abre con el resumen de los tres hallazgos y sigue con nómina, banca, margen por proyecto, utilidad por cliente y pronóstico (preguntas 4, 6, 8, 9, 10, 11) |
-| Operación | `/operacion` | Liberaciones, buscador de talento, habilidades críticas y simulador de dedicación (preguntas 1, 2, 3, 5, 7) |
-| Cotizador | `/cotizador` | El precio armado con el método de OT: costo + margen + riesgo + colchón de negociación |
-| Calidad de los datos | `/calidad` | Semáforo de datos y los 3 puntos que pidió el socio (pregunta 12) |
+El tablero se lee como un recorrido: cada vista abre con las tarjetas de hallazgos y cierra con un
+botón que lleva a la siguiente. Esa es la historia que pide el reto, construida con los tableros.
 
-El tablero está escrito para que lo lea la Dirección de OT: cada vista dice en una línea para qué
-sirve, cada gráfica lleva un título en palabras llanas, y el número de pregunta del reto va como
-etiqueta discreta a la derecha. La narrativa del reto no desapareció: vive en el resumen que abre
-la portada, construido con los mismos datos del tablero.
+| # | Vista | Dirección | Qué responde |
+|---|---|---|---|
+| 1 | **Dirección** | `/direccion` | En qué se va el dinero. Nómina por estado, costo de la banca, margen por proyecto, utilidad por cliente y por tipo, facturación esperada y los 10 consultores que más dejan. **Preguntas 4, 6, 8, 9, 10 y 11.** |
+| 2 | **Operación** | `/operacion` | Quién está libre, qué sabe hacer y cuándo se libera. Liberaciones, buscador de talento, habilidades críticas, costo por hora y simulador de dedicación. **Preguntas 1, 2, 3, 5 y 7.** |
+| 3 | **Cotizador** | `/cotizador` | Cuánto cobrar por un equipo, con el método de OT: costo + margen + riesgo + colchón para negociar. |
+| 4 | **Calidad y captura** | `/calidad` | Qué tan confiables son los números y qué falta capturar. Semáforo de datos y los tres puntos que pidió el socio. **Pregunta 12.** |
 
 En la barra negra de la izquierda están los **supuestos**: factor de costo administrativo, tarifa
 de venta y tipo de cambio. Al cambiar cualquiera, las cuatro vistas se recalculan.
-
-## Cómo correrla
-
-```bash
-cd Etapa5_OT_2a
-pip install -r requirements.txt
-python app.py
-```
-
-Abre <http://127.0.0.1:8050>. Para servirla como en producción:
-
-```bash
-gunicorn app:server --bind 0.0.0.0:8050
-```
 
 ## Cómo se conecta a la base de datos
 
@@ -53,51 +50,63 @@ gunicorn app:server --bind 0.0.0.0:8050
   "desconocido" (sk 0 para *Sin asignación* / *Sin cliente* / *No aplica*, sk −1 para *Sin fecha*).
 - `v_habilidad_persona`: la tabla puente con `dim_colaborador` y `dim_habilidad`.
 
-La dirección de la base sale de la variable de entorno **`DB_URL`**. Si no existe, usa
-`bd/ot_estrella.db`, que viaja junto a la app en el servidor:
+La dirección de la base sale de la variable de entorno **`DB_URL`**. Si no existe, la app usa
+`bd/ot_estrella.db`, el SQLite que viaja junto a ella en el servidor:
 
 ```bash
 export DB_URL="postgresql+psycopg://USUARIO:CLAVE@HOST:5432/postgres"
-python app.py
 ```
 
 **Nunca se guardan credenciales en el repositorio**: la URL se pasa por variable de entorno o se
-captura en el panel del servicio donde se publique.
+captura en el panel del servicio donde esté publicada.
 
 Para cargar las 9 tablas en otra base desde los CSV de la etapa 5:
 
 ```bash
-python cargar_bd.py                                                  # SQLite (bd/ot_estrella.db)
+python cargar_bd.py
+```
+
+```bash
 python cargar_bd.py --url "postgresql+psycopg://USUARIO:CLAVE@HOST:5432/postgres"
 ```
 
-El script crea el esquema de `bd/modelo_fisico_servidor.sql`, carga los CSV y revisa que no haya
-llaves foráneas rotas y que los hechos cuadren con los renglones de la vista.
+`cargar_bd.py` crea el esquema de `bd/modelo_fisico_servidor.sql`, carga los CSV y verifica que no
+haya llaves foráneas rotas y que los hechos cuadren con los renglones de la vista.
 
-## Cómo publicarla
+## Cómo correrla en tu computadora
 
-**Render** (la que recomendamos; el `render.yaml` está en la raíz del repo, no en esta carpeta,
-porque Render lo busca ahí):
+```bash
+cd Etapa5_OT_2a
+```
 
-1. New → Blueprint. Como el repositorio es público, basta con pegar su URL en
-   *Public Git Repository*; no hace falta conectar la cuenta de GitHub.
-   A mano sería New → Web Service con los datos de abajo.
-2. Root Directory: `Etapa5_OT_2a`.
-3. Build: `pip install -r requirements.txt` · Start: `gunicorn app:server --bind 0.0.0.0:$PORT`.
-4. Si se va a usar PostgreSQL, agregar `DB_URL` en Environment. Sin eso, usa el SQLite del repo.
+```bash
+pip install -r requirements.txt
+```
 
-**Vercel** (alternativa; `vercel.json` y `api/index.py` ya están):
-importar el repositorio y poner `Etapa5_OT_2a` como Root Directory.
+```bash
+python app.py
+```
 
-## Capturas para el documento
+Abre <http://127.0.0.1:8050>. Para servirla como en producción:
+
+```bash
+gunicorn app:server --bind 0.0.0.0:8050
+```
+
+## Cómo sacar las capturas
 
 ```bash
 python capturas.py
 ```
 
-Levanta la app, recorre las cuatro vistas y guarda 27 imágenes al doble de resolución en
-`capturas/`: `T1`–`T4` las vistas completas, `G01`–`G22` cada gráfica y tabla por separado, y
-`R1_resumen` el bloque de hallazgos de la portada.
+Levanta la app sola, recorre las cuatro vistas y guarda **28 imágenes** al doble de resolución en
+`capturas/`:
+
+- `T2`–`T5`: cada vista completa.
+- `H1`, `H2`: el bloque de tarjetas de hallazgos de Dirección y de Operación.
+- `G01`–`G22`: cada gráfica y cada tabla por separado.
+
+Para usar una app que ya esté corriendo: `python capturas.py --url http://127.0.0.1:8050`.
 
 ## Los archivos
 
@@ -106,13 +115,13 @@ Levanta la app, recorre las cuatro vistas y guarda 27 imágenes al doble de reso
 | `app.py` | Armazón: barra de navegación, supuestos y registro de páginas |
 | `datos.py` | Conexión a la base y **toda** la lógica de negocio y los cálculos |
 | `graficas.py` | Las gráficas de Plotly y los colores de toda la app |
-| `ui.py` | Piezas de interfaz que se repiten (KPIs, tarjetas, tablas, «Ver datos») |
-| `paginas/` | Una vista por archivo, cada una con su dirección web; `inicio.py` manda la raíz a Dirección |
+| `ui.py` | Piezas que se repiten: KPIs, hallazgos, tarjetas, tablas, «Ver datos» y el cierre de cada vista |
+| `paginas/` | Una vista por archivo; `inicio.py` manda la raíz a Dirección |
 | `assets/estilo.css` | El diseño; Dash lo carga solo |
 | `bd/modelo_fisico_servidor.sql` | Esquema de las 9 tablas y las 2 vistas |
 | `bd/ot_estrella.db` | La base SQLite ya cargada |
 | `cargar_bd.py` | Carga los CSV de la etapa 5 a cualquier base de SQLAlchemy |
-| `capturas.py` | Genera las 35 capturas del documento |
+| `capturas.py` | Genera las 28 capturas del documento |
 
 ## Reglas de negocio y números de control
 
@@ -120,39 +129,33 @@ Costo mensual = sueldo total integrado × factor administrativo (**1.25**, confi
 se puede cambiar a 1.20 o 1.30). Costo por hora = costo mensual ÷ 176 h. Ingreso = tarifa ×
 tipo de cambio × horas del mes. Margen = (ingreso − costo) ÷ costo; la meta de OT es de 20 a 30%.
 
-Con factor 1.25 y tarifa 45 USD/h la app debe dar exactamente:
+Con factor **1.25** y tarifa **45 USD/h** la app debe dar exactamente:
 
 | Indicador | Valor |
 |---|---|
-| Nómina mensual | $4,898,580 |
-| Costo de la banca | $1,420,152 (22 personas) |
-| % de la nómina en proyectos | 47.8% |
-| Facturación de diciembre 2026 | $4,334,022 |
-| Asignaciones activas | 31 |
-| Habilidades que dependen de una sola persona | 5 |
-| Registros en verde | 15 |
+| Nómina mensual | $4.90 M |
+| Está en proyectos | 47.8% |
+| Costo de la banca | $1.42 M (22 personas) |
+| Facturación de diciembre 2026 | $4.33 M |
+| Margen de lo asignado | 85% |
+
+Y cambiando los supuestos:
+
+| Caso | Valor |
+|---|---|
+| Tarifa 40 USD/h · facturación de diciembre | $3.85 M |
+| Tarifa 40 USD/h · margen de lo asignado | 64% |
+| Simulador de dedicación al 80% | $2.80 M de capacidad pagada sin facturar |
+| Cotizador: OTC026 + OTC071 al 100%, 6 meses | $211 mil al mes · 32.3 USD/h |
 
 ## Privacidad
 
 Cada persona aparece solo con su **ID de la app (OTC###)**. No se publican nombres ni el esquema
-de nómina, porque el repositorio es público.
+de nómina, porque el repositorio y la app son públicos.
 
 ## Lo que la app todavía no puede medir
 
-La aplicación de OT no guarda horas por asignación, tarifa de venta ni el descuento negociado.
-Por eso el dinero se trabaja con **tres escenarios** (40, 45 y 50 USD/h) en lugar de cifras
-reales, y la utilización real no se puede calcular. En la vista *Calidad y captura* está la
-propuesta de qué campos volver obligatorios y en qué pantalla capturar lo que falta.
-
-## Por qué Render y no Vercel
-
-Las dependencias pesan unos 218 MB (pandas 72, numpy 43, plotly 42, dash 33, SQLAlchemy 22) y el
-plan gratis de Vercel corta en 250 MB descomprimidos por función, así que el build queda en el
-límite y se pasa en cuanto se activa `psycopg` para PostgreSQL. Además Dash pide muchos archivos
-estáticos por carga y en Vercel cada uno es una invocación. Por eso la app se publica en Render,
-que corre un proceso normal con gunicorn; la configuración de Vercel queda en el repo como
-alternativa.
-
-En el plan gratis de Render el servicio se duerme a los 15 minutos sin visitas y tarda cerca de
-50 segundos en despertar. Antes de una demostración conviene abrirlo unos minutos antes, o
-dejarle un ping cada 10 minutos.
+La aplicación de OT no guarda horas por asignación ni el descuento negociado, y su tarifa de venta
+vive hoy en el CRM. Por eso el dinero se trabaja con **tres escenarios** (40, 45 y 50 USD/h) en
+lugar de cifras reales, y la utilización real no se puede calcular. En la vista *Calidad y captura*
+está la propuesta de qué campos volver obligatorios y de dónde traer lo que falta.

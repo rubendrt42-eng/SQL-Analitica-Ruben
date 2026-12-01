@@ -85,6 +85,23 @@ def hallazgos(items):
     ], className="hallazgos")
 
 
+# El recorrido Dirección → Operación → Cotizador → Calidad es la «historia» del reto:
+# cada vista cierra enlazando con la pregunta que abre la siguiente.
+RECORRIDO = ["/direccion", "/operacion", "/cotizador", "/calidad"]
+
+
+def siguiente(desde, frase, boton, destino):
+    """Bloque de cierre de cada vista: la pregunta que sigue y el botón que lleva allá."""
+    paso = RECORRIDO.index(desde) + 1
+    return html.Div([
+        html.Div([
+            html.Div(f"Paso {paso} de {len(RECORRIDO)}", className="paso-num"),
+            html.Div(frase, className="paso-frase"),
+        ]),
+        dcc.Link(boton, href=destino, className="boton"),
+    ], className="siguiente", id="bloque-siguiente")
+
+
 def encabezado(titulo, descripcion, pastilla="Corte 16 nov 2026"):
     return html.Div([
         html.Div([html.H1(titulo), html.P(descripcion)]),

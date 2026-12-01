@@ -32,7 +32,7 @@ VISTAS = [
     ("/direccion", "Dirección", "En qué se va el dinero"),
     ("/operacion", "Operación", "Quién está libre y cuándo"),
     ("/cotizador", "Cotizador", "Precio de un equipo nuevo"),
-    ("/calidad", "Calidad de los datos", "Qué falta capturar"),
+    ("/calidad", "Calidad y captura", "Qué falta capturar"),
 ]
 
 
