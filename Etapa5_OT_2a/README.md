@@ -11,6 +11,15 @@ propia dirección web.
 > Render, que lo duerme después de 15 minutos sin visitas. Si la página parece trabada, es que
 > está despertando: dale tiempo. Conviene abrirla unos minutos antes de una presentación.
 
+## Entregables de esta etapa
+
+| Entregable | Dónde |
+|---|---|
+| **Documento (parte B)**: tablas conectadas, tipo de unión, métricas, capturas de cada tablero y de cada gráfica con su interpretación, historia, opiniones y conclusiones | [Documento_Etapa5_OT_2a.pdf](Documento_Etapa5_OT_2a.pdf) · [versión en Markdown](Documento_Etapa5_OT_2a.md) |
+| **App en Python publicada** con un botón por vista (parte A) | <https://ot-banca-proyectos.onrender.com> |
+| Código de la app y conexión a la base | esta carpeta (`app.py`, `datos.py`, `paginas/`, `bd/`) |
+| Capturas de los tableros y gráficas | [capturas/](capturas) |
+
 **Equipo 1 · TI2006B "Soporte analítico para la toma de decisiones" · Grupo 301**
 
 | Integrante | Matrícula |

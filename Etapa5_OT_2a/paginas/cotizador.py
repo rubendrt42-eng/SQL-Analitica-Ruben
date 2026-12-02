@@ -96,7 +96,8 @@ def layout(**_):
 
 @callback(Output("cot-ids", "value"), Input("equipo-cotizador", "data"), Input("supuestos", "data"))
 def precargar_equipo(equipo, s):
-    """Lo que venga del buscador de talento; si no hay nada, tres perfiles de Oracle Fusion Cloud."""
+    """Lo que venga del buscador de talento; si no hay nada, los dos perfiles de Oracle Fusion Cloud en banca
+    que usamos de ejemplo en el documento (OTC026 y OTC071)."""
     if equipo:
         return equipo
     s = s or {}
@@ -105,7 +106,8 @@ def precargar_equipo(equipo, s):
     h = D.leer("habilidades")
     res = D.buscar(h, c, "Oracle Fusion Cloud", [], "Avanzado", ["En banca", "Por confirmar"], 2000)
     validos = set(_candidatos(factor).id_colaborador)
-    return [i for i in res.id_colaborador if i in validos][:3]
+    res = res[res.estado_banca == "En banca"]
+    return [i for i in res.id_colaborador if i in validos][:2]
 
 
 @callback(Output("cot-caja-estandar", "style"), Input("cot-base", "value"))
