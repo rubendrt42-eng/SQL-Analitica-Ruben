@@ -82,7 +82,7 @@ flowchart TB
   C --> D["4 · Modelado (Etapas 4 y 5)"]
   D --> E["5 · Evaluación (reunión con OT, 25 nov)"]
   E --> F["6 · Despliegue (app Dash + ETL cada lunes)"]
-  E -. "ajustes" .-> A
+  E -. ajustes .-> A
 ```
 
 | Fase (inglés) | En la cocina | Qué hicimos con OT |
