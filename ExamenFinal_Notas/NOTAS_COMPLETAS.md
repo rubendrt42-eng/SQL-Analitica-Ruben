@@ -90,7 +90,7 @@ flowchart TB
 | 1. Entendimiento del negocio (Business Understanding) | Preguntar qué quiere comer | Entrevista al director, sus 3 necesidades, criterios de aceptación, objetivo del reto |
 | 2. Entendimiento de los datos (Data Understanding) | Abrir el refri y ver qué está echado a perder | Extraje 9 colecciones de Firestore → 11 CSV. Perfil columna por columna (pandas) e integridad con SQL. Encontré fechas de relleno, roles PENDIENTE y que no hay tarifas |
 | 3. Preparación de los datos (Data Preparation) | Lavar, cortar y tirar lo podrido | Limpieza con reglas de OT: cada problema quedó corregido, eliminado, estimado o marcado. Tabla acondicionada 76 × 51 con semáforo |
-| 4. Modelado (Modeling) | Cocinar | Modelo dimensional con Kimball (constelación), modelo físico en SQLite (9 tablas), consultas SQL para las 12 preguntas |
+| 4. Modelado (Modeling) | Cocinar | Modelo dimensional con Kimball: constelación **propuesta** (lógico) y **estrella implementada** (físico) en SQLite con 9 tablas; consultas SQL para las 12 preguntas |
 | 5. Evaluación (Evaluation) | El cliente prueba | Reunión con OT (25 nov): factor administrativo de 1.20 a 1.25, cotizador, simulador de dedicación, campos obligatorios. Validamos llaves y reconstrucción de la tabla |
 | 6. Despliegue (Deployment) | Servir | App web con 4 vistas + scripts para que se actualice sola desde Firebase cada lunes |
 
@@ -229,7 +229,7 @@ Pruebas: (1) ninguna llave foránea rota; (2) al volver a unir las tablas sale l
 | ¿Qué es Kimball? | Metodología para diseñar almacenes de datos con **modelos dimensionales** (hechos + dimensiones), pensados para analizar rápido |
 | ¿Por qué "estrella"? | El hecho queda al centro y las dimensiones alrededor como picos |
 | ¿Qué es el grano? | Qué representa **un renglón** de la tabla de hechos |
-| Grano de Fact_Asignacion | **Un colaborador en un proyecto en un mes** |
+| Grano de Fact_Asignacion | **Lógico (propuesto):** un colaborador en un proyecto en un mes. **Físico (implementado):** un colaborador activo en una asignación a la fecha de corte (16 nov 2026). Ver [lógico vs. físico](#️-modelo-lógico-propuesto-vs-modelo-físico-implementado) |
 
 ### Los 4 pasos de Kimball (en este orden)
 
@@ -250,10 +250,10 @@ El grano va antes que todo: sin saber qué es un renglón, mezclas niveles de de
 | Dimensión | El contexto para filtrar y agrupar (quién, qué, cuándo, dónde) | Dim_Colaborador, Dim_Proyecto, Dim_Cliente, Dim_Tiempo, Dim_Rol |
 | Llave natural (NK) | El ID que ya traía el sistema, como tu matrícula | id_otc (OTC003…OTC107) |
 | Llave sustituta (SK) | Número interno que pone el almacén, como tu número de lista | sk_colaborador |
-| Dimensión degenerada | Un ID que se queda en el hecho sin tabla propia, como el folio del ticket | id_oportunidad_crm, estado_banca |
-| Dimensión conformada | La misma dimensión compartida por varios hechos | Colaborador y Tiempo |
-| Role-playing | Una sola dimensión que juega varios papeles | Dim_Tiempo como fecha de inicio, fin y corte |
-| SCD tipo 2 | No borrar lo viejo: si algo cambia, agregas un renglón nuevo con fechas | Dim_Colaborador con vigente_desde, vigente_hasta, es_actual |
+| Dimensión degenerada | Un ID que se queda en el hecho sin tabla propia, como el folio del ticket | id_oportunidad_crm (propuesta, fase 2 con CRM) |
+| Dimensión conformada | La misma dimensión compartida por varios hechos | Colaborador y Tiempo (en la constelación propuesta) |
+| Role-playing | Una sola dimensión que juega varios papeles | dim_fecha como fecha de inicio, fin y corte (**implementado**) |
+| SCD tipo 2 | No borrar lo viejo: si algo cambia, agregas un renglón nuevo con fechas | Dim_Colaborador con vigente_desde, vigente_hasta, es_actual (**solo propuesto**, no implementado) |
 | SCD tipo 1 | Sobrescribir (se pierde la historia) | (no lo usamos para puesto) |
 | Tabla puente | Resuelve "muchos a muchos" | puente_colaborador_habilidad (1,276 registros) |
 | Constelación | Varias tablas de hechos que comparten dimensiones | 4 hechos de OT |
@@ -305,6 +305,48 @@ El grano va antes que todo: sin saber qué es un renglón, mezclas niveles de de
 
 Reglas CHECK: el semáforo solo acepta Verde, Amarillo o Rojo; el nivel de habilidad va de 1 a 4. SQLite porque corre en Colab sin instalar nada; el SQL se lleva a BigQuery o PostgreSQL con pocos cambios.
 
+### ⚠️ Modelo lógico (propuesto) vs. modelo físico (implementado)
+
+**Verificado contra `Etapa5_OT/modelo_fisico.sql` y `datos_transformados/`.** La constelación de 4 hechos fue el **diseño lógico** de la Etapa 4 (lo ideal a futuro). Lo que **construimos** en la Etapa 5 fue **una estrella**: 1 tabla de hechos + 7 dimensiones + 1 tabla puente.
+
+| Punto | Modelo lógico (Etapa 4, propuesta) | Modelo físico (Etapa 5, implementado) |
+|---|---|---|
+| Forma | **Constelación**: 4 hechos que comparten Colaborador y Tiempo | **Estrella**: `fact_asignacion` al centro + tabla puente para habilidades |
+| Tablas de hechos | Fact_Asignacion, Fact_CostoColaborador, Fact_Habilidad, Fact_Proyecto | **Solo `fact_asignacion`** (76 renglones) |
+| Dimensiones | Colaborador (SCD 2), Proyecto, Cliente, Tiempo, Rol, Habilidad | **7**: dim_colaborador, dim_proyecto, dim_cliente, dim_fecha, dim_detalle_asignacion, dim_calidad, dim_habilidad |
+| Habilidades | Fact_Habilidad (colaborador × habilidad × evaluación) | **`puente_colaborador_habilidad`** (1,276) entre dim_colaborador y dim_habilidad |
+| Rol | Dim_Rol con tarifa estándar | Dentro de **dim_detalle_asignacion** (rol_en_proyecto, rol_origen) |
+| Grano del hecho | Colaborador × proyecto × **mes** | **Un colaborador activo en una asignación a la fecha de corte (16 nov 2026)**. Quien no tiene proyecto aparece una vez con sk_proyecto = 0. Es una foto (snapshot), no una serie mensual |
+| Tiempo | Dim_Tiempo role-playing | **dim_fecha** diaria 2025-2028 (sk = AAAAMMDD, −1 = sin fecha), usada **3 veces**: sk_fecha_inicio, sk_fecha_fin, sk_fecha_corte (role-playing **sí implementado**) |
+| SCD tipo 2 | Propuesto en Dim_Colaborador (vigente_desde, vigente_hasta, es_actual) | **No implementado**: dim_colaborador no tiene esas columnas (con una sola foto no hay historia que guardar) |
+| Dimensión degenerada | id_oportunidad_crm y estado_banca en el hecho | id_oportunidad_crm **no existe** (el CRM quedó para fase 2). estado_banca quedó **en dim_colaborador** |
+| Fact_Proyecto (CRM) | Propuesto para fase 2 | No implementado |
+| Horas, tarifa, ingreso, margen | Columnas que OT debe capturar | **Estimados** con supuestos: dedicación (100% / 25%), 176 h y escenarios de 40/45/50 USD/h |
+
+**Llaves del modelo físico:**
+
+| Tipo de llave | Dónde |
+|---|---|
+| Sustituta (PK) | `sk_colaborador`, `sk_proyecto`, `sk_cliente`, `sk_fecha`, `sk_detalle_asignacion`, `sk_calidad`, `sk_habilidad`; en el hecho, `id_hecho` |
+| Natural (UNIQUE) | `id_colaborador` (OTC###), `codigo_proyecto` (P###), `codigo_cliente` (C####), `codigo_habilidad` |
+| Foránea (FK) | En `fact_asignacion`: sk_colaborador, sk_proyecto, sk_cliente, sk_fecha_inicio, sk_fecha_fin, sk_fecha_corte, sk_detalle_asignacion, sk_calidad |
+| Compuesta | PK del puente: (sk_colaborador, sk_habilidad) |
+| Registros "comodín" | sk 0 = "Sin asignación" / "Sin cliente" / "No aplica"; sk −1 = "Sin fecha" (para que el INNER JOIN no tire filas) |
+
+**Cardinalidades:** dimensión → hecho = **1:N** (un colaborador puede tener varias filas en el hecho; cada fila apunta a un solo colaborador). Colaborador ↔ habilidad = **N:M**, resuelta con el puente (1:N de cada lado).
+
+**¿Cómo evitamos duplicar el costo de un colaborador?**
+
+| Mecanismo | Cómo funciona |
+|---|---|
+| `cuenta_persona` | Vale 1 solo en el primer renglón de cada persona (suma 75 en 76 renglones). Para sumar nómina o contar gente se usa esta bandera |
+| `dedicacion` | El gerente en 2 proyectos tiene 0.25 en cada uno; su costo de asignación es 176 × 0.25 × costo/hora por proyecto, no su sueldo completo dos veces |
+| `costo_banca_mes` | Solo se llena para quien está en banca |
+
+**¿Cómo comprobamos que no perdimos registros?** (1) Ninguna llave foránea rota. (2) Al volver a unir hecho + dimensiones se reconstruye la tabla acondicionada completa (76 × 51) sin diferencias. (3) La vista `v_asignacion` tiene los mismos 76 registros que el hecho. (4) En la Etapa 2, los totales extraídos coincidieron con la app (107 colaboradores, 1,539 habilidades, 31 asignaciones, sueldo total).
+
+> **Respuesta modelo:** "En el modelo lógico propusimos una constelación de 4 hechos que comparten Colaborador y Tiempo, porque OT tiene varios procesos con distinto grano. En el modelo físico implementamos la parte que se podía construir con los datos de hoy: una estrella con `fact_asignacion` y 7 dimensiones, más una tabla puente para habilidades. Los otros hechos y el SCD tipo 2 quedaron como propuesta para cuando OT capture historia y datos del CRM."
+
 ---
 
 ## 5. Arquitectura de BI
@@ -328,7 +370,7 @@ flowchart TB
 | 1. Fuentes de datos (OLTP) | Sistemas operacionales donde nace el dato: ERP, CRM, Excel, APIs. Data lake opcional | App de RH en Firebase (Firestore, NoSQL), sus exportes a Excel, CRM a futuro |
 | 2. Integración y procesamiento (ETL/ELT) | Extraer, transformar (limpiar con reglas) y cargar. Define la **reproducibilidad** | Script de Python, cuenta de solo lectura, misma limpieza del notebook, cada lunes |
 | 3. Almacén (Data Warehouse) y Data Marts | DWH: repositorio central con historia. Data mart: subconjunto por área | Almacén con fecha_carga. Marts: People, Operación, CRM_Clientes |
-| 4. Modelado (OLAP) | Modelo dimensional (estrella o copo) + **modelo semántico** (reglas, jerarquías y cálculos tipo DAX) | Constelación Kimball + fórmulas oficiales (costo/hora, margen) iguales en todo |
+| 4. Modelado (OLAP) | Modelo dimensional (estrella o copo) + **modelo semántico** (reglas, jerarquías y cálculos tipo DAX) | Estrella implementada (constelación propuesta) + fórmulas oficiales (costo/hora, margen) iguales en todo |
 | 5. Metadatos | "Datos sobre los datos", columna vertebral del gobierno del dato | Técnicos (tipos, linaje), de negocio (qué es banca o margen), catálogo |
 | 6. Presentación y consumo | Visualización: reportes y tableros (Power BI, Tableau, Qlik) | App Dash: Dirección, Operación, Cotizador, Calidad y captura |
 
@@ -740,7 +782,8 @@ Cifras de dinero con factor 1.25 y 45 USD/h, salvo que diga otra cosa.
 | Dedicación | Capacidad pagada no facturada | $2.35 M/mes (≈ 48%); al 80% → $2.80 M; cada 10 puntos ≈ $228 mil/mes |
 | Calidad | Semáforo | 20% verde · 67% amarillo · 13% rojo |
 | Calidad | Campos que más faltan | Puesto 29 · rol 29 · habilidades 28 · fecha de inicio 21 |
-| Modelo | Tablas del modelo físico | 9 (1 hecho, 7 dimensiones, 1 puente) |
+| Modelo | Tablas del modelo físico (estrella) | 9 (1 hecho, 7 dimensiones, 1 puente) |
+| Modelo | Hechos en el modelo lógico (constelación propuesta) | 4 |
 
 ---
 
@@ -754,7 +797,10 @@ Cifras de dinero con factor 1.25 y 45 USD/h, salvo que diga otra cosa.
 | 4 | **45 sin asignación ≠ 45 en banca** | Incluía administrativos y asignaciones sin capturar. Banca real: 22 facturables + 15 por confirmar |
 | 5 | **Márgenes sospechosos** | Allegion 256% y un consultor con 738% salen por costos/hora muy bajos (≈ $100). Decir: "hay que validar el sueldo capturado" |
 | 6 | **Top 10 de consultores** | Misma tarifa para todos → el ranking solo refleja quién cuesta menos |
-| 7 | **¿Cuál grano?** | Tabla acondicionada: colaborador activo en una asignación. Fact_Asignacion: colaborador × proyecto × mes. Fact_CostoColaborador: colaborador × mes. Di de qué tabla |
+| 7 | **¿Cuál grano?** | Tabla acondicionada y `fact_asignacion` implementado: colaborador activo en una asignación a la fecha de corte. Fact_Asignacion del modelo lógico: colaborador × proyecto × mes. Fact_CostoColaborador (propuesto): colaborador × mes. Di de qué tabla y si es lo implementado o lo propuesto |
+| 16 | **¿Estrella o constelación?** | Las dos, en momentos distintos: **constelación** = diseño lógico propuesto (Etapa 4); **estrella** = modelo físico implementado (Etapa 5): 1 hecho, 7 dimensiones, 1 puente |
+| 17 | **47.8% vs. 49%** | 47.8% = costo de asignación ponderado por dedicación ÷ nómina total (el gerente cuenta 25% por proyecto). 49% = costo completo de las 30 personas con estado "Asignado" ÷ nómina. El factor 1.20 o 1.25 no cambia el 47.8% porque se cancela arriba y abajo |
+| 18 | **¿Implementaron SCD tipo 2?** | No. Se propuso en el lógico; el físico es una sola foto al 16 nov 2026, así que todavía no hay historia que versionar |
 | 8 | **Dedicación estimada** | "Nadie pasa del 100%" solo con el supuesto 100% consultor / 25% gerente; la app no guarda horas |
 | 9 | **Datos de prueba** | Era un sandbox (todos se apellidan Pérez). Lo valioso es la estructura y las brechas, no las cifras exactas |
 | 10 | **INNER JOIN** | Tira renglones sin pareja → por eso "Sin asignación"/"Sin cliente" (llave 0) y "Sin fecha" (−1). Hecho y vista tienen los mismos 76 registros |
