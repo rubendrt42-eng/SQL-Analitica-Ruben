@@ -12,4 +12,3 @@ Repositorio individual de **Rubén David Rodríguez Treviño** (A01198984) para 
 | [Etapa4_OT](Etapa4_OT) | Modelo relacional sugerido y modelo dimensional (equipo) |
 | [Etapa5_OT](Etapa5_OT) | Modelo dimensional físico, consultas de las 12 preguntas y tablero para Dirección (equipo) |
 | [Etapa5_OT_2a](Etapa5_OT_2a) | Modelo dimensional físico, 2a parte: aplicación en Python y documento (equipo) |
-| [ExamenFinal_Notas](ExamenFinal_Notas) | Notas de apoyo para el examen final |
