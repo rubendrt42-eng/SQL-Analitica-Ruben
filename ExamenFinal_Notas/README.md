@@ -44,7 +44,7 @@
 | 5. Evaluación | Reunión 25 nov | Factor 1.20 → 1.25, cotizador |
 | 6. Despliegue | Etapa 5, 2a | App Dash (Dirección, Operación, Cotizador, Calidad) + ETL cada lunes |
 
-**Kimball:** 1) proceso → 2) grano → 3) dimensiones → 4) hechos. Grano de Fact_Asignacion = **colaborador × proyecto × mes**. Constelación de 4 hechos (Asignación, CostoColaborador, Habilidad, Proyecto) que comparten Colaborador y Tiempo.
+**Kimball:** 1) proceso → 2) grano → 3) dimensiones → 4) hechos. **Lógico (propuesto):** constelación de 4 hechos, grano colaborador × proyecto × mes. **Físico (implementado):** **estrella** = `fact_asignacion` + 7 dimensiones + 1 puente (9 tablas); grano = un colaborador activo en una asignación al 16 nov 2026. SCD 2 solo propuesto.
 
 **Arquitectura de BI:** fuentes (OLTP) → ETL → data warehouse → data marts (People, Operación, CRM_Clientes) → modelo dimensional + semántico → presentación. Metadatos cruzan todo.
 

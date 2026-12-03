@@ -229,7 +229,7 @@ Pruebas: (1) ninguna llave foránea rota; (2) al volver a unir las tablas sale l
 | ¿Qué es Kimball? | Metodología para diseñar almacenes de datos con **modelos dimensionales** (hechos + dimensiones), pensados para analizar rápido |
 | ¿Por qué "estrella"? | El hecho queda al centro y las dimensiones alrededor como picos |
 | ¿Qué es el grano? | Qué representa **un renglón** de la tabla de hechos |
-| Grano de Fact_Asignacion | **Lógico (propuesto):** un colaborador en un proyecto en un mes. **Físico (implementado):** un colaborador activo en una asignación a la fecha de corte (16 nov 2026). Ver [lógico vs. físico](#️-modelo-lógico-propuesto-vs-modelo-físico-implementado) |
+| Grano de Fact_Asignacion | **Lógico (propuesto):** un colaborador en un proyecto en un mes. **Físico (implementado):** un colaborador activo en una asignación a la fecha de corte (16 nov 2026). Ver [lógico vs. físico](#modelo-lógico-propuesto-vs-modelo-físico-implementado) |
 
 ### Los 4 pasos de Kimball (en este orden)
 
@@ -260,7 +260,7 @@ El grano va antes que todo: sin saber qué es un renglón, mezclas niveles de de
 | Matriz bus | Tabla hechos × dimensiones que muestra cuál usa cuál | Etapa 4 |
 | Data mart | Parte del almacén para un área | People, Operación, CRM_Clientes |
 
-### Los 4 hechos de la constelación
+### Los 4 hechos de la constelación (modelo lógico propuesto; solo Fact_Asignacion se implementó)
 
 | Hecho | Grano (un renglón es…) | Data mart |
 |---|---|---|
@@ -269,7 +269,7 @@ El grano va antes que todo: sin saber qué es un renglón, mezclas niveles de de
 | Fact_Habilidad | un colaborador con una habilidad en una evaluación | People |
 | Fact_Proyecto | un proyecto vendido (fase 2, con el CRM) | CRM_Clientes |
 
-### Matriz bus
+### Matriz bus (modelo lógico propuesto)
 
 | | Colaborador | Tiempo | Proyecto | Cliente | Rol | Habilidad |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -283,11 +283,11 @@ El grano va antes que todo: sin saber qué es un renglón, mezclas niveles de de
 | Comparación | Diferencia | Qué elegimos y por qué |
 |---|---|---|
 | Estrella vs. copo de nieve | Estrella: dimensiones desnormalizadas (puesto y depto dentro de Dim_Colaborador). Copo: se separan en sub-tablas | **Estrella**: menos joins, más fácil en la herramienta de BI |
-| Una estrella vs. constelación | Una estrella = un proceso. Constelación = varios procesos que comparten dimensiones | **Constelación**: si metes el costo mensual en Fact_Asignacion y alguien está en 2 proyectos, su sueldo se suma doble |
+| Una estrella vs. constelación | Una estrella = un proceso. Constelación = varios procesos que comparten dimensiones | **Lógico: constelación** (si metes el costo mensual en Fact_Asignacion y alguien está en 2 proyectos, su sueldo se suma doble). **Físico: estrella** con lo que se podía construir hoy; el doble conteo se evitó con `cuenta_persona` y `dedicacion` |
 | Relacional normalizado vs. dimensional | Normalizado (3FN): no repite datos, para **capturar** (OLTP). Dimensional: para **consultar** rápido (OLAP) | Los dos: relacional para arreglar la app, dimensional para analizar |
 | Modelo lógico vs. físico | Lógico = el plano (qué tablas y relaciones). Físico = construido en una base, con tipos de dato, llaves, restricciones e índices | Lógico en Etapa 4 (draw.io), físico en Etapa 5 (SQLite, `modelo_fisico.sql`) |
 
-**Ejemplo rápido:** un gerente en 2 proyectos en noviembre → **2 renglones** en Fact_Asignacion (uno por proyecto) y **1 renglón** en Fact_CostoColaborador.
+**Ejemplo rápido:** un gerente en 2 proyectos → **2 renglones** en fact_asignacion (uno por proyecto, cada uno con dedicación 0.25) y, en el diseño lógico, **1 renglón** en Fact_CostoColaborador por mes.
 
 ### El modelo físico (9 tablas)
 
@@ -305,7 +305,7 @@ El grano va antes que todo: sin saber qué es un renglón, mezclas niveles de de
 
 Reglas CHECK: el semáforo solo acepta Verde, Amarillo o Rojo; el nivel de habilidad va de 1 a 4. SQLite porque corre en Colab sin instalar nada; el SQL se lleva a BigQuery o PostgreSQL con pocos cambios.
 
-### ⚠️ Modelo lógico (propuesto) vs. modelo físico (implementado)
+### Modelo lógico (propuesto) vs. modelo físico (implementado)
 
 **Verificado contra `Etapa5_OT/modelo_fisico.sql` y `datos_transformados/`.** La constelación de 4 hechos fue el **diseño lógico** de la Etapa 4 (lo ideal a futuro). Lo que **construimos** en la Etapa 5 fue **una estrella**: 1 tabla de hechos + 7 dimensiones + 1 tabla puente.
 

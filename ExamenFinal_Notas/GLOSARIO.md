@@ -19,7 +19,7 @@ Cada término en una línea, con su ejemplo en OT cuando aplica. Busca con Ctrl 
 | Business Intelligence (BI) | Convertir datos en información para decidir | El tablero para el director |
 | Capa semántica | Definiciones oficiales de métricas iguales en toda la empresa | Costo/hora = sueldo × 1.25 ÷ 176 |
 | Catálogo de datos | Herramienta para buscar, auditar y entender los datos | |
-| Constelación | Varios hechos que comparten dimensiones | 4 hechos de OT |
+| Constelación | Varios hechos que comparten dimensiones | 4 hechos en el modelo lógico propuesto (no implementado) |
 | CRISP-DM | Metodología de 6 fases para proyectos de datos | Negocio, datos, preparación, modelado, evaluación, despliegue |
 | CRM | Sistema de ventas y clientes | Donde OT tiene tarifas y oportunidades (fase 2) |
 | Dashboard | Tablero visual con varios indicadores para monitorear | Vista Dirección |
@@ -35,7 +35,7 @@ Cada término en una línea, con su ejemplo en OT cuando aplica. Busca con Ctrl 
 | Factor administrativo | Lo que se suma al sueldo por impuestos, prestaciones y oficina | 1.25 (antes 1.20) |
 | Facturable | Colaborador cuyo trabajo se cobra al cliente | 52 personas |
 | Firebase / Firestore | Plataforma de Google; Firestore es su base NoSQL | Donde vive la app de OT |
-| Grano | Qué representa un renglón de la tabla de hechos | Colaborador × proyecto × mes |
+| Grano | Qué representa un renglón de la tabla de hechos | Lógico: colaborador × proyecto × mes · Físico: colaborador activo en una asignación al 16 nov 2026 |
 | Human-in-the-loop | Un humano revisa lo que hace la IA | Validar la lista antes de asignar |
 | Indicador | Combina métricas para evaluar el negocio | % de nómina en proyectos |
 | INNER JOIN | Une solo registros con pareja en ambas tablas | Hecho con dimensiones |
@@ -71,13 +71,13 @@ Cada término en una línea, con su ejemplo en OT cuando aplica. Busca con Ctrl 
 | Role-playing | Una dimensión con varios papeles | Dim_Tiempo |
 | Rotación (attrition) | % de gente que se va voluntariamente | |
 | SCD tipo 1 | Sobrescribir el cambio (sin historia) | |
-| SCD tipo 2 | Agregar renglón nuevo con fechas (con historia) | Dim_Colaborador |
+| SCD tipo 2 | Agregar renglón nuevo con fechas (con historia) | Propuesto en Dim_Colaborador; no implementado |
 | Scorecard | Tablero que compara indicadores contra metas | |
 | Semáforo de calidad | Verde ≥ 80%, amarillo 50-79%, rojo < 50% de campos clave | 20% / 67% / 13% |
 | Small y wide data | Pocos datos pero de muchas fuentes | Tendencia 4 |
 | Snowflake (plataforma) | Plataforma de datos en la nube | Certificación del curso |
 | Copo de nieve | Modelo con dimensiones separadas en sub-tablas | No lo usamos |
-| Esquema estrella | Hecho al centro, dimensiones alrededor | Fact_Asignacion |
+| Esquema estrella | Hecho al centro, dimensiones alrededor | Modelo físico implementado: fact_asignacion + 7 dimensiones + puente |
 | Storytelling | Contar los datos como historia: contexto, hallazgo, acción | Las 4 vistas en orden |
 | Tabla acondicionada | Tabla limpia lista para analizar | 76 × 51 |
 | Tabla de hechos | Números del negocio + llaves | Fact_Asignacion |
